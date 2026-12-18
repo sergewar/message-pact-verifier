@@ -1,0 +1,62 @@
+{
+  "name": "message-pact-verifier",
+  "version": "0.1.0",
+  "description": "A MessageConsumerPact extension that compares arbitrary samples against withContent matchers.",
+  "keywords": [
+    "pact",
+    "pact-js",
+    "message pact"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sergewar/message-pact-verifier.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sergewar/message-pact-verifier/issues"
+  },
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf dist coverage",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "prepublishOnly": "pnpm run test:coverage && pnpm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.build.json --noEmit",
+    "test": "jest",
+    "test:coverage": "jest --coverage",
+    "test:watch": "jest --watch"
+  },
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=12"
+  },
+  "packageManager": "pnpm@12.29.0",
+  "peerDependencies": {
+    "@pact-foundation/pact": "17.1.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@pact-foundation/pact": "17.1.4",
+    "@types/jest": "29.5.14",
+    "@types/node": "22.20.8",
+    "eslint": "9.39.5",
+    "jest": "29.7.0",
+    "jiti": "2.7.0",
+    "ts-jest": "29.4.15",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

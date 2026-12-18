@@ -1,0 +1,70 @@
+import { MatchersV2 } from '@pact-foundation/pact'
+
+export type V2MutationCase = [
+  name: string,
+  mutate: (sample: Record<string, unknown>) => Record<string, unknown>,
+  expectedPath: string,
+];
+
+export const v2MutationContent = {
+  somethingLike: MatchersV2.somethingLike('value'),
+  likeAlias: MatchersV2.like('value'),
+  term: MatchersV2.term({ generate: 'abc-123', matcher: '^[a-z]+-\\d+$' }),
+  regexAlias: MatchersV2.regex({ generate: 'xyz-9', matcher: '^[a-z]+-\\d+$' }),
+  eachLike: MatchersV2.eachLike({ id: 1 }, { min: 1 }),
+  email: MatchersV2.email('a@b.com'),
+  uuid: MatchersV2.uuid('ce118b6e-d8e1-11e7-9296-cec278b6b50a'),
+  ipv4: MatchersV2.ipv4Address('127.0.0.1'),
+  ipv6: MatchersV2.ipv6Address('::1'),
+  datetime: MatchersV2.iso8601DateTime('2015-08-06T16:53:10+01:00'),
+  date: MatchersV2.iso8601Date('2013-02-01'),
+  time: MatchersV2.iso8601Time('T22:44:30.652Z'),
+  timestamp: MatchersV2.rfc1123Timestamp('Mon, 31 Oct 2016 15:21:41 -0400'),
+  hex: MatchersV2.hexadecimal('3F'),
+  decimal: MatchersV2.decimal(13.01),
+  integer: MatchersV2.integer(42),
+  boolean: MatchersV2.boolean(true),
+  string: MatchersV2.string('value'),
+}
+
+export const v2MutationSample: Record<string, unknown> = {
+  somethingLike: 'value',
+  likeAlias: 'value',
+  term: 'abc-123',
+  regexAlias: 'xyz-9',
+  eachLike: [{ id: 1 }],
+  email: 'a@b.com',
+  uuid: 'ce118b6e-d8e1-11e7-9296-cec278b6b50a',
+  ipv4: '127.0.0.1',
+  ipv6: '::1',
+  datetime: '2015-08-06T16:53:10+01:00',
+  date: '2013-02-01',
+  time: 'T22:44:30.652Z',
+  timestamp: 'Mon, 31 Oct 2016 15:21:41 -0400',
+  hex: '3F',
+  decimal: 13.01,
+  integer: 42,
+  boolean: true,
+  string: 'value',
+}
+
+export const v2MutationCases: V2MutationCase[] = [
+  ['somethingLike', (sample) => ({ ...sample, somethingLike: 1 }), '$.somethingLike'],
+  ['likeAlias', (sample) => ({ ...sample, likeAlias: 1 }), '$.likeAlias'],
+  ['term', (sample) => ({ ...sample, term: 'bad' }), '$.term'],
+  ['regexAlias', (sample) => ({ ...sample, regexAlias: 'bad' }), '$.regexAlias'],
+  ['eachLike', (sample) => ({ ...sample, eachLike: [] }), '$.eachLike'],
+  ['email', (sample) => ({ ...sample, email: 'bad' }), '$.email'],
+  ['uuid', (sample) => ({ ...sample, uuid: 'bad' }), '$.uuid'],
+  ['ipv4', (sample) => ({ ...sample, ipv4: 'bad' }), '$.ipv4'],
+  ['ipv6', (sample) => ({ ...sample, ipv6: 'bad' }), '$.ipv6'],
+  ['datetime', (sample) => ({ ...sample, datetime: 'bad' }), '$.datetime'],
+  ['date', (sample) => ({ ...sample, date: 'bad' }), '$.date'],
+  ['time', (sample) => ({ ...sample, time: 'bad' }), '$.time'],
+  ['timestamp', (sample) => ({ ...sample, timestamp: 'bad' }), '$.timestamp'],
+  ['hex', (sample) => ({ ...sample, hex: 'xyz' }), '$.hex'],
+  ['decimal', (sample) => ({ ...sample, decimal: 'bad' }), '$.decimal'],
+  ['integer', (sample) => ({ ...sample, integer: 'bad' }), '$.integer'],
+  ['boolean', (sample) => ({ ...sample, boolean: 'bad' }), '$.boolean'],
+  ['string', (sample) => ({ ...sample, string: 1 }), '$.string'],
+]
