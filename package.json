@@ -40,7 +40,7 @@
   },
   "packageManager": "pnpm@12.29.0",
   "peerDependencies": {
-    "@pact-foundation/pact": "17.1.4"
+    "@pact-foundation/pact": "17.1.6"
   },
   "publishConfig": {
     "access": "public",
@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
-    "@pact-foundation/pact": "17.1.4",
+    "@pact-foundation/pact": "17.1.6",
     "@types/jest": "29.5.14",
     "@types/node": "22.20.8",
     "eslint": "9.39.5",
