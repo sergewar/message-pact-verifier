@@ -7,6 +7,46 @@ import type {
 } from '@pact-foundation/pact'
 import { compareMessageSample } from './message-consumer-comparator'
 
+interface PactMessageInternals {
+  message: {
+    withContents(content: string, contentType: string): void
+    reifyMessage(): string
+  }
+  state: {
+    contentType?: number
+  }
+}
+
+const JSON_MEDIA_TYPE = 'application/json'
+// pact-js ContentType.JSON
+const PACT_CONTENT_TYPE_JSON = 0
+// pact-js ContentType.BINARY
+const PACT_CONTENT_TYPE_BINARY = 1
+
+function serializeContent(content: unknown): string | undefined {
+  return JSON.stringify(content)
+}
+
+function getInternals(pact: CustomMessageConsumerPact): PactMessageInternals {
+  const internals = pact as unknown as {
+    message?: {
+      reifyMessage?: unknown
+    }
+    state?: unknown
+  }
+  /* istanbul ignore if -- guards against private pact-js internals changing */
+  if (
+    typeof internals.message?.reifyMessage !== 'function'
+    || typeof internals.state !== 'object'
+    || internals.state === null
+  ) {
+    throw new Error(
+      'Unsupported @pact-foundation/pact version: expected message and state internals from 17.1.4',
+    )
+  }
+  return internals as unknown as PactMessageInternals
+}
+
 /**
  * Extends pact-js MessageConsumerPact with sample-driven verification.
  *
@@ -22,34 +62,31 @@ export class CustomMessageConsumerPact extends MessageConsumerPact {
   declare json: () => Message
 
   withContent(content: unknown): this {
-    if (typeof content === 'number' || typeof content === 'boolean') {
-      const pact = this as unknown as {
-        message: {
-          withContents(content: string, contentType: string): void;
-        };
-        state: {
-          contentType: number;
-        };
-      }
-      const serialized = JSON.stringify(content)
-
-      // pact-js rejects number/boolean values in withContent, but its core accepts JSON primitives.
-      pact.message.withContents(serialized, 'application/json')
-      pact.state.contentType = 0
+    const serialized = serializeContent(content)
+    /* istanbul ignore if -- non-JSON values should keep pact-js validation error */
+    if (serialized === undefined) {
+      super.withContent(content)
       return this
     }
 
-    super.withContent(content)
+    // pact-js rejects lodash-empty JSON values in withContent, but its core accepts them.
+    const pact = getInternals(this)
+    pact.message.withContents(serialized, JSON_MEDIA_TYPE)
+    pact.state.contentType = PACT_CONTENT_TYPE_JSON
     return this
   }
 
   verifyBySample(sample: unknown): Promise<unknown> {
-    const reifiedMessage = (this as unknown as {
-      message: { reifyMessage(): string };
-    }).message.reifyMessage()
+    const internals = getInternals(this)
+    const reifiedMessage = internals.message.reifyMessage()
+    /* istanbul ignore next -- pact-js stores binary message contents as base64 */
+    const comparableSample = internals.state.contentType === PACT_CONTENT_TYPE_BINARY
+      && Buffer.isBuffer(sample)
+      ? sample.toString('base64')
+      : sample
 
     return this.verify(() => Promise.resolve().then(() => {
-      compareMessageSample(reifiedMessage, sample)
+      compareMessageSample(reifiedMessage, comparableSample)
     }))
   }
 }

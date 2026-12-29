@@ -4,3 +4,4 @@ coverage/
 pacts/
 *.log
 .DS_Store
+.idea/

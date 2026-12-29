@@ -1,5 +1,8 @@
 import type { PathToken } from './message-consumer-types'
 
+const SIMPLE_KEY = /^[A-Za-z_$][A-Za-z0-9_$]*$/
+const BRACKET_TOKEN = /^\[((?:'(?:\\.|[^'])*'|"(?:\\.|[^"])*"|[^\]])*)\]/
+
 export function formatPath(path: PathToken[]): string {
   let result = '$'
   for (const token of path) {
@@ -8,7 +11,10 @@ export function formatPath(path: PathToken[]): string {
     } else if (token === '*') {
       result += '[*]'
     } else {
-      result += `.${token}`
+      const escaped = token.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+      result += escaped
+        .replace(/^(?![A-Za-z_$][A-Za-z0-9_$]*$)[\s\S]*$/, "['$&']")
+        .replace(SIMPLE_KEY, '.$&')
     }
   }
   return result
@@ -29,17 +35,20 @@ export function parsePath(path: string): PathToken[] {
     }
 
     if (rest.startsWith('[')) {
-      const end = rest.indexOf(']')
-      if (end === -1) throw new TypeError(`Invalid JSON path: ${path}`)
-      const token = rest.slice(1, end)
+      const match = BRACKET_TOKEN.exec(rest)
+      if (match === null) throw new TypeError(`Invalid JSON path: ${path}`)
+      const token = match[1]
+      const unquoted = token
+        .replace(/^(['"])(.*)\1$/, '$2')
+        .replace(/\\(['"\\])/g, '$1')
       if (token === '*') {
         tokens.push('*')
       } else if (/^\d+$/.test(token)) {
         tokens.push(Number(token))
       } else {
-        tokens.push(token)
+        tokens.push(unquoted)
       }
-      rest = rest.slice(end + 1)
+      rest = rest.slice(match[0].length)
       continue
     }
 

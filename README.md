@@ -91,22 +91,30 @@ The method:
 - invokes the standard pact-js message verification flow
 - writes the pact JSON file to the configured `dir`
 
-### Primitive root content
+### Primitive and empty root content
 
-pact-js `MessageConsumerPact.withContent(...)` rejects number and boolean root
-values because its validation uses lodash `isEmpty`, which treats all number
-and boolean primitives as empty. `CustomMessageConsumerPact` handles those two
-cases internally by writing the serialized primitive directly to the pact-js
+pact-js `MessageConsumerPact.withContent(...)` rejects every JSON value that
+lodash `isEmpty` considers empty, including numbers, booleans, empty strings,
+empty arrays, empty objects, and `null`. `CustomMessageConsumerPact` handles
+these cases internally by writing the serialized JSON directly to the pact-js
 message, so you can verify them normally:
 
 ```ts
-await pact.withContent(33).verifyBySample(33);
-await pact.withContent(true).verifyBySample(true);
-await pact.withContent(false).verifyBySample(false);
+await pact.withContent(33).verifyBySample(33)
+await pact.withContent(true).verifyBySample(true)
+await pact.withContent(false).verifyBySample(false)
+await pact.withContent('').verifyBySample('')
+await pact.withContent([]).verifyBySample([])
+await pact.withContent({}).verifyBySample({})
+await pact.withContent(null).verifyBySample(null)
 ```
 
 Non-empty strings, arrays, objects, and matcher objects can be passed to
 `withContent(...)` as usual.
+
+`verifyBySample` supports JSON content configured with `withContent`, text
+content configured with `withTextContent`, and `Buffer` samples for binary
+content configured with `withBinaryContent`.
 
 ## API
 

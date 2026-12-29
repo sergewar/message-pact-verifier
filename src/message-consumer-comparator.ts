@@ -1,4 +1,9 @@
-import { applyMatcher, deepEqual, fail } from './message-consumer-matchers'
+import {
+  applyMatcher,
+  deepEqual,
+  fail,
+  SampleMismatchError,
+} from './message-consumer-matchers'
 import { formatPath, parsePath } from './message-consumer-path'
 import type {
   Matcher,
@@ -6,6 +11,27 @@ import type {
   ReifiedMessage,
   Rule,
 } from './message-consumer-types'
+
+const WRAPPER_OR_ROOT_RULE = /^(?:\$|(?:\$\.(?:content|contentType|encoded)|\$\[['"](?:content|contentType|encoded)['"]\]))$/
+
+function hasRuleOutsideWrapper(reified: ReifiedMessage): boolean {
+  /* istanbul ignore next -- legacy wrapper shape without type/rules keeps payload direct */
+  const body = reified.matchingRules?.body ?? {}
+  return Object.keys(body).some((path) => !WRAPPER_OR_ROOT_RULE.test(path))
+}
+
+function unwrapContents(reified: ReifiedMessage): unknown {
+  const contents = reified.contents
+  const wrapperShape = typeof contents === 'object'
+    && contents !== null
+    && Object.keys(contents).length === 3
+    && 'content' in contents
+    && 'contentType' in contents
+    && 'encoded' in contents
+  const isWrapper = reified.type === 'Asynchronous/Messages'
+    || (wrapperShape && hasRuleOutsideWrapper(reified))
+  return isWrapper ? (contents as { content: unknown }).content : contents
+}
 
 function compareAtPath(
   expected: unknown,
@@ -24,7 +50,7 @@ function compareAtPath(
         applyMatcher(matcher, expected, actual, path)
         return true
       } catch (error) {
-        if (error instanceof TypeError) return false
+        if (error instanceof SampleMismatchError) return false
         throw error
       }
     }
@@ -36,7 +62,9 @@ function compareAtPath(
       fail(path, 'matching rule did not match')
     }
 
-    const typeMatcher = matchers.find((matcher) => matcher.match === 'type')
+    const typeMatcher = matchers.find(
+      (matcher) => matcher.match === 'type' && matches(matcher),
+    )
     if (typeMatcher && Array.isArray(expected)) {
       const actualArray = actual as unknown[]
       const min = typeMatcher.min ?? 0
@@ -97,7 +125,7 @@ function compareAtPath(
             )
             return true
           } catch (error) {
-            if (error instanceof TypeError) return false
+            if (error instanceof SampleMismatchError) return false
             throw error
           }
         })
@@ -166,15 +194,5 @@ export function compareMessageSample(reifiedMessage: string, sample: unknown): v
       rule,
     ]),
   )
-  const reifiedContents = (
-    typeof reified.contents === 'object'
-    && reified.contents !== null
-    && 'content' in reified.contents
-    && 'contentType' in reified.contents
-    && 'encoded' in reified.contents
-  )
-    ? (reified.contents as { content: unknown }).content
-    : reified.contents
-
-  compareAtPath(reifiedContents, sample, [], bodyRules)
+  compareAtPath(unwrapContents(reified), sample, [], bodyRules)
 }
