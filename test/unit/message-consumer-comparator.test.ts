@@ -308,4 +308,91 @@ describe('compareMessageSample', () => {
     expect(() => { compareMessageSample(reifiedMessage, [1, 2]) })
       .toThrow('Sample mismatch at $: expected the same array length')
   })
+
+  test('applies matching rules to keys containing dots and brackets', () => {
+    const reifiedMessage = JSON.stringify({
+      contents: {
+        'a.b': 'id',
+        'items[0]': 'value',
+      },
+      matchingRules: {
+        body: {
+          "$['a.b']": { matchers: [{ match: 'type' }] },
+          "$['items[0]']": { matchers: [{ match: 'regex', regex: '^value$' }] },
+        },
+      },
+    })
+
+    expect(() => { compareMessageSample(reifiedMessage, {
+      'a.b': 'different',
+      'items[0]': 'value',
+    }) }).not.toThrow()
+    expect(() => { compareMessageSample(reifiedMessage, {
+      'a.b': 'different',
+      'items[0]': 'invalid',
+    }) }).toThrow("Sample mismatch at $['items[0]']")
+  })
+
+  test('keeps spec 3 payload with wrapper-like keys direct with field rules', () => {
+    const reifiedMessage = JSON.stringify({
+      contents: {
+        content: 'payload',
+        contentType: 'text/plain',
+        encoded: false,
+      },
+      matchingRules: {
+        body: {
+          '$.content': { matchers: [{ match: 'type' }] },
+        },
+      },
+    })
+
+    expect(() => { compareMessageSample(reifiedMessage, {
+      content: 'different',
+      contentType: 'text/plain',
+      encoded: false,
+    }) }).not.toThrow()
+  })
+
+  test('keeps spec 3 payload with wrapper-like keys direct with a root rule', () => {
+    const reifiedMessage = JSON.stringify({
+      contents: {
+        content: 'payload',
+        contentType: 'text/plain',
+        encoded: false,
+      },
+      matchingRules: {
+        body: {
+          '$': { matchers: [{ match: 'type' }] },
+        },
+      },
+    })
+
+    expect(() => { compareMessageSample(reifiedMessage, {
+      content: 'payload',
+      contentType: 'text/plain',
+      encoded: false,
+    }) }).not.toThrow()
+    expect(() => { compareMessageSample(reifiedMessage, {
+      content: 'other',
+      contentType: 'text/plain',
+      encoded: false,
+    }) }).toThrow('Sample mismatch at $.content')
+  })
+
+  test('keeps spec 3 payload with wrapper-like keys direct without rules', () => {
+    const reifiedMessage = JSON.stringify({
+      contents: {
+        content: 'payload',
+        contentType: 'text/plain',
+        encoded: false,
+      },
+    })
+
+    expect(() => { compareMessageSample(reifiedMessage, {
+      content: 'payload',
+      contentType: 'text/plain',
+      encoded: false,
+    }) }).not.toThrow()
+  })
 })

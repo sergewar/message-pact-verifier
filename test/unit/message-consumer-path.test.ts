@@ -15,4 +15,13 @@ describe('message consumer JSON paths', () => {
     expect(() => parsePath('$[key')).toThrow('Invalid JSON path')
     expect(() => parsePath('key')).toThrow('Invalid JSON path')
   })
+
+  test('formats and parses keys containing dots and brackets', () => {
+    const path = ['a.b', 'items[0]', "owner's", 'plain']
+    const formatted = formatPath(path)
+
+    expect(formatted).toBe("$['a.b']['items[0]']['owner\\'s'].plain")
+    expect(parsePath(formatted)).toEqual(path)
+    expect(parsePath("$['a.b'][\"items[0]\"]")).toEqual(['a.b', 'items[0]'])
+  })
 })

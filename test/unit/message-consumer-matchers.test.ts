@@ -80,6 +80,45 @@ describe('message consumer matcher helpers', () => {
     ) }).toThrow('expected a string or array')
   })
 
+  test('rejects wrong-format-but-parseable date and time strings', () => {
+    expect(() => { applyMatcher(
+      { match: 'date', format: 'yyyy-MM-dd' },
+      '2020-01-01',
+      'January 1, 2020',
+      [],
+    ) }).toThrow('expected a valid date')
+    expect(() => { applyMatcher(
+      { match: 'time', format: 'HH:mm' },
+      '12:00',
+      '12:00:00',
+      [],
+    ) }).toThrow('expected a valid time')
+    expect(() => { applyMatcher(
+      { match: 'datetime', format: "yyyy-MM-dd'T'HH:mm:ss" },
+      '2020-01-01T12:00:00',
+      'January 1, 2020 12:00:00',
+      [],
+    ) }).toThrow('expected a valid datetime')
+    expect(() => { applyMatcher(
+      { match: 'date', format: 'yyyy-MM-dd' },
+      '2020-01-01',
+      '2020-01-01',
+      [],
+    ) }).not.toThrow()
+    expect(() => { applyMatcher(
+      { match: 'time', format: 'HH:mm:ss' },
+      '12:00:00',
+      '12:00:00',
+      [],
+    ) }).not.toThrow()
+    expect(() => { applyMatcher(
+      { match: 'datetime', format: "yyyy-MM-dd'T'HH:mm:ss" },
+      '2020-01-01T12:00:00',
+      '2020-01-01T12:00:00',
+      [],
+    ) }).not.toThrow()
+  })
+
   test.each([
     null,
     undefined,

@@ -15,7 +15,6 @@ import type {
 const WRAPPER_OR_ROOT_RULE = /^(?:\$|(?:\$\.(?:content|contentType|encoded)|\$\[['"](?:content|contentType|encoded)['"]\]))$/
 
 function hasRuleOutsideWrapper(reified: ReifiedMessage): boolean {
-  /* istanbul ignore next -- legacy wrapper shape without type/rules keeps payload direct */
   const body = reified.matchingRules?.body ?? {}
   return Object.keys(body).some((path) => !WRAPPER_OR_ROOT_RULE.test(path))
 }

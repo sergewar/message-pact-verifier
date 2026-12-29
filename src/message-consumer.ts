@@ -79,7 +79,7 @@ export class CustomMessageConsumerPact extends MessageConsumerPact {
   verifyBySample(sample: unknown): Promise<unknown> {
     const internals = getInternals(this)
     const reifiedMessage = internals.message.reifyMessage()
-    /* istanbul ignore next -- pact-js stores binary message contents as base64 */
+    // pact-js stores binary message contents as base64
     const comparableSample = internals.state.contentType === PACT_CONTENT_TYPE_BINARY
       && Buffer.isBuffer(sample)
       ? sample.toString('base64')

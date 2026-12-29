@@ -20,6 +20,10 @@ describe('primitive withContent behaviour', () => {
     ['number', 33],
     ['boolean true', true],
     ['boolean false', false],
+    ['empty string', ''],
+    ['empty array', []],
+    ['empty object', {}],
+    ['null', null],
   ])('pact-js rejects a %s root content value', (_name, content) => {
     const pact = new MessageConsumerPact({
       consumer: 'C',
@@ -37,6 +41,10 @@ describe('primitive withContent behaviour', () => {
     ['number', 33],
     ['boolean true', true],
     ['boolean false', false],
+    ['empty string', ''],
+    ['empty array', []],
+    ['empty object', {}],
+    ['null', null],
   ])('CustomMessageConsumerPact verifies a %s root content value', async (_name, sample) => {
     const pact = new CustomMessageConsumerPact({
       consumer: 'C',

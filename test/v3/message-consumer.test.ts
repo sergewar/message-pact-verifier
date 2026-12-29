@@ -103,6 +103,50 @@ describe('CustomMessageConsumerPact v3 matchers', () => {
     expect(pact.json()).toHaveProperty('contentType')
   })
 
+  test('verifies text content samples', async () => {
+    const matchingPact = new CustomMessageConsumerPact({
+      consumer: 'C',
+      provider: 'P',
+      dir,
+      spec: 3,
+    })
+    await expect(matchingPact
+      .withTextContent('text message', 'text/plain')
+      .verifyBySample('text message')).resolves.toBeUndefined()
+
+    const mismatchingPact = new CustomMessageConsumerPact({
+      consumer: 'C',
+      provider: 'P',
+      dir,
+      spec: 3,
+    })
+    await expect(mismatchingPact
+      .withTextContent('text message', 'text/plain')
+      .verifyBySample('different')).rejects.toThrow('Sample mismatch at $')
+  })
+
+  test('verifies binary content Buffer samples', async () => {
+    const matchingPact = new CustomMessageConsumerPact({
+      consumer: 'C',
+      provider: 'P',
+      dir,
+      spec: 3,
+    })
+    await expect(matchingPact
+      .withBinaryContent(Buffer.from('binary'), 'application/octet-stream')
+      .verifyBySample(Buffer.from('binary'))).resolves.toBeUndefined()
+
+    const mismatchingPact = new CustomMessageConsumerPact({
+      consumer: 'C',
+      provider: 'P',
+      dir,
+      spec: 3,
+    })
+    await expect(mismatchingPact
+      .withBinaryContent(Buffer.from('binary'), 'application/octet-stream')
+      .verifyBySample(Buffer.from('different'))).rejects.toThrow('Sample mismatch at $')
+  })
+
   test('creates the pact JSON file after verification', async () => {
     const pact = new CustomMessageConsumerPact({
       consumer: 'C',
@@ -140,11 +184,19 @@ describe('CustomMessageConsumerPact v3 matchers', () => {
     ['include', MatchersV3.includes('needle'), 'haystack', '$.value'],
     ['null', MatchersV3.nullValue(), 'not-null', '$.value'],
     ['date', MatchersV3.date('yyyy-MM-dd', '2020-01-01'), 'not-a-date', '$.value'],
+    ['date format', MatchersV3.date('yyyy-MM-dd', '2020-01-01'), 'January 1, 2020', '$.value'],
     ['time', MatchersV3.time('HH:mm:ss', '12:00:00'), 'not-a-time', '$.value'],
+    ['time format', MatchersV3.time('HH:mm', '12:00'), '12:00:00', '$.value'],
     [
       'datetime',
       MatchersV3.datetime("yyyy-MM-dd'T'HH:mm:ss", '2020-01-01T12:00:00'),
       'not-a-datetime',
+      '$.value',
+    ],
+    [
+      'datetime format',
+      MatchersV3.datetime("yyyy-MM-dd'T'HH:mm:ss", '2020-01-01T12:00:00'),
+      'January 1, 2020 12:00:00',
       '$.value',
     ],
     [
