@@ -9,6 +9,7 @@ describe('message consumer JSON paths', () => {
     expect(parsePath('$.users[0][*].id')).toEqual(['users', 0, '*', 'id'])
     expect(parsePath('$[key]')).toEqual(['key'])
     expect(parsePath('$')).toEqual([])
+    expect(parsePath('$..users')).toEqual(['users'])
   })
 
   test('rejects invalid JSON paths', () => {
