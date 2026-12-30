@@ -1,3 +1,4 @@
 allowBuilds:
   '@scarf/scarf': true
+  '@parcel/watcher': true
 minimumReleaseAge: 0
